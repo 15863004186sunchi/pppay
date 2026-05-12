@@ -30,8 +30,23 @@ usage() {
     exit 1
 }
 
+# 检查 .env 文件是否存在
+check_env() {
+    if [ ! -f ".env" ]; then
+        if [ -f ".env.example" ]; then
+            echo -e "${YELLOW}检测到缺失 .env 文件，已自动从 .env.example 复制。${NC}"
+            cp .env.example .env
+            echo -e "${RED}请务必先编辑 .env 文件配置您的数据库密码、代理等关键信息！${NC}"
+        else
+            echo -e "${RED}错误: 找不到 .env 或 .env.example 文件。${NC}"
+            exit 1
+        fi
+    fi
+}
+
 case "$1" in
     start)
+        check_env
         echo -e "${GREEN}正在启动服务...${NC}"
         $DOCKER_COMPOSE up -d
         ;;
@@ -51,6 +66,7 @@ case "$1" in
         $DOCKER_COMPOSE logs -f app
         ;;
     build)
+        check_env
         echo -e "${GREEN}正在重新构建镜像并启动...${NC}"
         $DOCKER_COMPOSE up -d --build
         ;;
